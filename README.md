@@ -47,7 +47,12 @@ Record any OBS audio source directly to **MP3, WAV, or AIFF** in real time — n
 | **macOS ZIP (manual)** | [AudioStemExporter-macOS.zip](https://github.com/NoUseForAnger/audio-stem-exporter/releases/latest) |
 | **Linux x86_64** | [AudioStemExporter-Linux-x86_64.zip](https://github.com/NoUseForAnger/audio-stem-exporter/releases/latest) |
 
-**Requires:** OBS Studio 31+
+**Requires:** OBS Studio 32.x
+
+> OBS breaks plugin binary compatibility on every major version. This build targets
+> OBS 32.x and will refuse to load (with an explanation in the OBS log) on any other
+> major version rather than risk crashing OBS. If you upgrade OBS to 33, grab a
+> matching build.
 
 ---
 
