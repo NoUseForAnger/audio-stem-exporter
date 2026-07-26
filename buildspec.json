@@ -1,7 +1,7 @@
 {
   "name": "obs-mp3-writer",
   "displayName": "Audio Stem Exporter for OBS",
-  "version": "1.0.0",
+  "version": "1.0.6",
   "author": "Catch22 / 1134 Digital LLC",
   "website": "https://1134.digital/tools",
   "email": "tools@1134.digital",
