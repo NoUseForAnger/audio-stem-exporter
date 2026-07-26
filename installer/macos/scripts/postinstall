@@ -1,4 +1,29 @@
 #!/bin/bash
-# Strip macOS quarantine flag so OBS can load the plugin without Gatekeeper blocking it.
-xattr -dr com.apple.quarantine "/Library/Application Support/obs-studio/plugins/obs-mp3-writer" 2>/dev/null || true
+# Strip the macOS quarantine flag so OBS can dlopen the plugin.
+# Gatekeeper refuses to load quarantined bundles, and OBS reports that as
+# "Module '...' not loaded" with no further explanation.
+#
+# The bundle is built with BUNDLE_EXTENSION=plugin (cmake/macos/helpers.cmake),
+# so the installed path ends in .plugin. An earlier version of this script
+# omitted that extension and silenced all errors with `2>/dev/null || true`,
+# which meant the xattr call quietly did nothing and every .pkg install shipped
+# a plugin macOS would refuse to load.
+
+set -u
+
+PLUGIN_DIR="/Library/Application Support/obs-studio/plugins"
+BUNDLE="${PLUGIN_DIR}/obs-mp3-writer.plugin"
+
+if [ ! -d "${BUNDLE}" ]; then
+	echo "postinstall: expected plugin bundle not found at ${BUNDLE}" >&2
+	exit 1
+fi
+
+# Succeeds (exit 0) even when the attribute is absent, so this is safe to
+# always run — but a genuine failure must be loud, not swallowed.
+if ! xattr -dr com.apple.quarantine "${BUNDLE}"; then
+	echo "postinstall: failed to clear com.apple.quarantine on ${BUNDLE}" >&2
+	exit 1
+fi
+
 exit 0
