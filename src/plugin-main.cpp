@@ -48,7 +48,9 @@ bool obs_module_load(void)
 	}
 
 	mp3_writer_filter_register();
-	blog(LOG_INFO, "[obs-mp3-writer] Plugin loaded (v1.0.0) on OBS %u.%u",
+	blog(LOG_INFO,
+	     "[obs-mp3-writer] Plugin loaded (v%s, built for OBS %d.%d) on OBS %u.%u",
+	     MW_PLUGIN_VERSION, LIBOBS_API_MAJOR_VER, LIBOBS_API_MINOR_VER,
 	     runtime_major, runtime_minor);
 	return true;
 }
