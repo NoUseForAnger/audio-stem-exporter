@@ -978,10 +978,16 @@ static obs_properties_t *get_properties(void *data)
 	obs_property_list_add_string(trg, T_("Mp3WriterFilter.TriggerBoth"),      TRIGGER_BOTH);
 
 	// ── Start / Stop buttons — disabled based on current state ────────────
+	// obs_properties_add_button is OBS_DEPRECATED as of OBS 32. add_button2
+	// takes the same obs_property_clicked_t callback plus a priv pointer, and
+	// libobs falls back to the source's context data when priv is NULL:
+	//     if (p->priv) return cb(top, p, p->priv);
+	//     return cb(top, p, context ? context->data : NULL);
+	// so passing nullptr keeps the previous behaviour exactly.
 	obs_property_t *start_btn =
-		obs_properties_add_button(props, "start", T_START, on_start_clicked);
+		obs_properties_add_button2(props, "start", T_START, on_start_clicked, nullptr);
 	obs_property_t *stop_btn =
-		obs_properties_add_button(props, "stop", T_STOP, on_stop_clicked);
+		obs_properties_add_button2(props, "stop", T_STOP, on_stop_clicked, nullptr);
 
 	obs_property_set_enabled(start_btn, !is_on);
 	obs_property_set_enabled(stop_btn,   is_on);
