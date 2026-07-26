@@ -1,7 +1,12 @@
 # Build output
 build_x64/
+build_macos/
+build_linux/
 build/
 out/
+
+# Local packaging staging (cmake --install --prefix ./pkg)
+pkg/
 
 # Downloaded dependencies (rebuilt by cmake --preset)
 .deps/
