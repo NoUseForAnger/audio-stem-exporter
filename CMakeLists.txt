@@ -86,9 +86,22 @@ endif()
 # ─── Install / package ────────────────────────────────────────────────────────
 set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES FOLDER plugins)
 
-install(TARGETS ${CMAKE_PROJECT_NAME}
-  LIBRARY DESTINATION "obs-plugins/64bit"
-  RUNTIME DESTINATION "obs-plugins/64bit")
+if(APPLE)
+  # macOS OBS only scans for .plugin *bundles* under
+  # ~/Library/Application Support/obs-studio/plugins — it never looks in the
+  # obs-plugins/64bit layout below, which is Windows/Linux-only.
+  #
+  # set_target_properties_plugin() (cmake/macos/helpers.cmake) is what sets
+  # BUNDLE/BUNDLE_EXTENSION=plugin, folds data/ into Contents/Resources, and
+  # registers the bundle install + packaging script. It was defined but never
+  # called, so every macOS build emitted a bare obs-mp3-writer.so in the
+  # Windows layout — an artifact macOS OBS cannot load at all.
+  set_target_properties_plugin(${CMAKE_PROJECT_NAME})
+else()
+  install(TARGETS ${CMAKE_PROJECT_NAME}
+    LIBRARY DESTINATION "obs-plugins/64bit"
+    RUNTIME DESTINATION "obs-plugins/64bit")
 
-install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/data/"
-  DESTINATION "data/obs-plugins/${CMAKE_PROJECT_NAME}")
+  install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/data/"
+    DESTINATION "data/obs-plugins/${CMAKE_PROJECT_NAME}")
+endif()
