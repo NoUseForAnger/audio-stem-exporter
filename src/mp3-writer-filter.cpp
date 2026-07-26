@@ -944,6 +944,31 @@ static obs_properties_t *get_properties(void *data)
 	obs_property_text_set_info_type(status,
 		is_on ? OBS_TEXT_INFO_ERROR : OBS_TEXT_INFO_NORMAL);
 
+	// ── Build diagnostics ─────────────────────────────────────────────────
+	// A visible, screenshot-able version line. When someone reports "the
+	// plugin doesn't work", this separates an OBS version mismatch from a
+	// real bug without asking them to find and upload an OBS log file.
+	// Turns amber automatically when the OBS major version differs from the
+	// one this binary was built against.
+	{
+		const uint32_t rt       = obs_get_version();
+		const uint32_t rt_major = (rt >> 24) & 0xFF;
+		const uint32_t rt_minor = (rt >> 16) & 0xFF;
+
+		char diag[192];
+		snprintf(diag, sizeof(diag),
+			 "v%s   built for OBS %d.%d   running on OBS %u.%u",
+			 MW_PLUGIN_VERSION, LIBOBS_API_MAJOR_VER,
+			 LIBOBS_API_MINOR_VER, rt_major, rt_minor);
+
+		obs_property_t *build_info = obs_properties_add_text(
+			props, "build_info", diag, OBS_TEXT_INFO);
+		obs_property_text_set_info_type(build_info,
+			rt_major == LIBOBS_API_MAJOR_VER
+				? OBS_TEXT_INFO_NORMAL
+				: OBS_TEXT_INFO_WARNING);
+	}
+
 	// ── Format ────────────────────────────────────────────────────────────
 	obs_property_t *fmt = obs_properties_add_list(
 		props, S_FORMAT, T_FORMAT,

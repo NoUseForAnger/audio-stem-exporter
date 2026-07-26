@@ -43,6 +43,11 @@ set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES
   CXX_STANDARD_REQUIRED ON
   PREFIX                "")
 
+# Expose the buildspec version to C++ so the version shown in the UI and the
+# log can never drift from the one we actually shipped.
+target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
+  MW_PLUGIN_VERSION="${PLUGIN_VERSION}")
+
 if(WIN32)
   target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
     WIN32_LEAN_AND_MEAN
